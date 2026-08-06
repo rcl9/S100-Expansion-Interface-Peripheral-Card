@@ -77,8 +77,6 @@ Telephones handsets were just changing over from rotary dial to touch-tone diali
 
 The joysticks are linear X-Y potentiometer devices. The position of each is determined by timing how long it takes for a 555 timer (in monostable  one-shot mode) to time out. The RC timing network of the 555 timer is set by a fixed capacitor and the resistance of the joystick's variable potentiometer. The design is from the February 1979 issue of Kilobaud Magazine ("A joystick interface for your Altair", page 134).
 
-The following is the software used to computer a value for each joystick, 
-
 For the following Z80 code, 'C' is one of:
 
 - 1 for joystick number 1
@@ -86,20 +84,22 @@ For the following Z80 code, 'C' is one of:
 - 4 for joystick number 3
 - 8 for joystick number 4
 
-Upon return: A=0 if the fire button was pressed on unit # 1 or # 3. A > 0 is the value for that timer(1-255).
+The following is the software used to computer a value for each joystick. 
 
 ```
-    LD    E, 1        ; Initialize count
-    IN    A, (C9H)        ; Trigger all timers
-LOOP:    DEC    E        ; Inc. time count
-    JR    Z, OVER        ; Button pushed or count overflowed 
-    IN    A, (C8H)        ; Get timer status
-    AND    C        ; Mask off unwanted timers
-    JR    NZ, LOOP    ; Loop until timer finished
-OVER:    LD    A, E        ; Put count in A
-    OR    A, A        ; Set zero flag
-    RET            ; Return
+    LD	E, 1	; Initialize count
+    IN	A, (C9H)	 ; Trigger all timers
+LOOP	DEC    E	; Inc. time count
+    JR	Z, OVER	; Button pushed or count overflowed 
+    IN	A, (C8H)	; Get timer status
+    AND	C	; Mask off unwanted timers
+    JR	NZ, LOOP	; Loop until timer finished
+OVER:	LD    A, E	; Put count in A
+    OR	A, A	; Set zero flag
+    RET	; Return
 ```
+
+Upon return: A=0 if the fire button was pressed on unit # 1 or # 3. A > 0 is the value for that timer(1-255).
 
 ## Component Software
 

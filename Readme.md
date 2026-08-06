@@ -84,18 +84,20 @@ For the following Z80 code, 'C' is one of:
 - 4 for joystick number 3
 - 8 for joystick number 4
 
-The following is the software used to computer a value for each joystick. 
+The following is the software used to compute a value for each joystick. 
 
 ```
-    LD	E, 1	; Initialize count
+    LD	E, 1		; Initialize count
     IN	A, (C9H)	 ; Trigger all timers
-LOOP	DEC    E	; Inc. time count
-    JR	Z, OVER	; Button pushed or count overflowed 
+LOOP:
+    DEC    E	; Inc. time count
+    JR	Z, OVER		; Button pushed or count overflowed 
     IN	A, (C8H)	; Get timer status
-    AND	C	; Mask off unwanted timers
+    AND	C		; Mask off unwanted timers
     JR	NZ, LOOP	; Loop until timer finished
-OVER:	LD    A, E	; Put count in A
-    OR	A, A	; Set zero flag
+OVER:
+    LD    A, E	; Put count in A
+    OR	A, A		; Set zero flag
     RET	; Return
 ```
 

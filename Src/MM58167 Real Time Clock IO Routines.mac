@@ -1,0 +1,201 @@
+.comment\
+**************************************************************
+
+            MM58167 Clock Chip I/O Routines
+
+                             By RCL9
+
+        (Rob's Retro Computing Archive) 
+     RetroComputingArchive@gmail.com
+                    https://github.com/rcl9
+
+**************************************************************\
+
+print$time$date:
+	ld	hl,timebuf	; move time and date strings
+	ld	de,linbuf	; into line buffer so we can
+	ld	bc,21		; modify them then print them
+	ldir			; out
+
+	ld	hl,linbuf	;address of time area (timebuf)
+	in	a,(clock$base+4) ;read hours
+	call	convert		;place in buffer
+	inc	hl
+	in	a,(clock$base+3) ;read minutes
+	call	convert		;place in buffer
+	inc	hl
+	in	a,(clock$base+2) ;read seconds
+	call	convert		;place in buffer
+
+	ld	hl,linbuf
+     	call	pmsg		;print out the time
+
+	ld	hl,days		; address of day table
+	in	a,(clock$base+5) ; get day of the week
+	dec	a
+	ld	c,a
+	sla	a		; * 3
+	add	a,c
+	ld	e,a
+	ld	d,0
+	add	hl,de		; get day offset
+	call	sndstr		; print out day
+	ld	a,32
+	call	crtout		; print space
+
+	ld	hl,months 	; address of months table
+	in	a,(clock$base+7); get month
+
+	push	af		; convert decimal number
+	srl	a		; returned by clock chip
+	srl	a		; to binary
+	srl	a
+	srl	a
+	ld	b,a
+	cp	0
+	ld	a,0
+	jr	z,bzero
+adda:	add	a,10
+	djnz	adda
+bzero:	ld	b,a
+	pop	af
+	and	0fh
+	add	a,b
+
+	dec	a
+	ld	c,a
+	sla	a
+	add	a,c
+	ld	e,a
+	ld	d,0
+	add	hl,de		; get month offset
+	call	sndstr		; print out month
+
+	ld	hl,linbuf+12
+	in	a,(clock$base+6) ; get day of the month
+	call	convert
+
+	ld	hl,linbuf+11	; point to modified daybuf
+	call	pmsg		; print modified daybuf
+	ret
+
+sndstr:	call	snds
+	call	snds
+
+snds:   ld	a,(hl)
+	inc	hl
+	jp 	crtout
+
+convert:push	af		; convert # in a to 2 ascii
+	and	0f0h
+	rrca
+	rrca
+	rrca
+	rrca
+	call	hchot2		; form ascii
+	pop	af		; get back char
+	and	0fh		; only right half
+hchot2:	cp	0ah		; need leter?
+	jr	c,hchot3		; no
+	add	a,'a'-03ah	; adjust for a-f
+hchot3: add	a,030h		; make ascii
+	ld	(hl),a		; store away
+	inc	hl
+	ret
+
+timebuf:defb	'00:00:00, ',eot
+daybuf:	defb	' 00 1986.',eot
+
+days:	defb	'SunMonTueWedThuFriSat'
+
+months: defb	'JanFebMarAprMayJunJulAugSepOctNovDec'
+
+; ----- Program the MM58167 Real Time Clock -----
+
+set$clock:
+	call	print$string
+	defb	'Day of week (1=Sunday, 7=Saturday)? ',eot
+	call	get$dec
+	ld	b,5
+	call	pgm$clock
+	call	print$string
+	defb	cr,lf,'Day of the month? ',eot
+	call	get$dec
+	ld	b,6
+	call	pgm$clock
+	call	print$string
+	defb	cr,lf,'The month (1=January, 12=December)? ',eot
+	call	get$dec
+	ld	b,7
+	call	pgm$clock
+	call	print$string
+	defb	cr,lf,'Hours (24 hour)? ',eot
+	call	get$dec
+	ld	b,4
+	call	pgm$clock
+	call	print$string
+	defb	cr,lf,'Minutes? ',eot
+	call	get$dec
+	ld	b,3
+	call	pgm$clock
+	call	print$string
+	defb	cr,lf,lf,'Press any key to start clock.',eot
+	call	echo		; wait for a key input
+
+	ld	a,0		; reset seconds
+	ld	b,2
+	call	pgm$clock
+	ld	a,0ffh		; send GO command
+	out	(clock$base + 15),a
+	ret
+
+; Input decimal number and convert to binary
+
+get$dec:ld	hl,linbuf
+	ld	b,2		; input 2 bytes
+	call	geth
+	ld	hl,linbuf
+	call	asc$dec
+	jr	c,no$entry
+	ld	a,e
+	ret
+
+no$entry:ld	a,0
+	ret
+
+; the clock chip expects a decimal equivalent of the parameter
+; and not a binary number.
+
+pgm$clock:
+		push	bc
+		push	af
+		ld	c,0
+do$div:		sub	10		; C=int(a/10)
+		jr	c,done$div
+		inc	c
+		jr	do$div
+done$div:	ld	b,c		; B=int(a/10)
+		ld	a,c
+		or	a
+		ld	a,0
+		jr	z,done$mult
+do$mult:	add	a,10		; A=C*10
+		djnz	do$mult
+done$mult:	ld	b,a		; B=int(c/10)*10
+		pop	af
+		sub	b
+		ld	b,a		; B=A-int(c/10)*10
+		ld	a,c		; C=int(c/10)
+		sla	a
+		sla	a
+		sla	a
+		sla	a		; C * 16
+		add	a,b		; A = int(a/10)*16 + B
+		pop	bc
+		push	af
+		ld	a,b		; get port
+		add	a,clock$base	; add offset
+		ld	c,a		; save as port address
+		pop	af		; get argument
+		out	(c),a		; send to port
+		ret

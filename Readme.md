@@ -5,7 +5,7 @@ This repository documents my 1983-1984 era S-100 bus-based "expansion peripheral
 Telephones handsets were just changing over from rotary dial to touch-tone dialing at the time I started this design project. My primary intent and goal was to design a system that would add DTMF tone dialing capabilities to an existing old-school rotary telephone, and which could act as an "automated telephone answering service" by lifting the handset of the rotary telephone handset through mechanical relays. A Votrax SC-01 would provide computer generated speech synthesis and several SN76489 sound generator chips would provide the necessary telephone "beeps and boops" sound effects. It was one of my many home-brew hardware projects of that era.
 
 <div style="text-align:center">
-<img src="/Images/Sorcerer_Peripheral_Board_Aug83-84.webp" alt="" style="width:70%; height:auto;">
+<img src="/Images/S-100 board setup - August 1987.webp" alt="" style="width:70%; height:auto;">
 </div>
 
 <div style="text-align:center">

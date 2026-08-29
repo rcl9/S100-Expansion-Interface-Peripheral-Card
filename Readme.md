@@ -1,6 +1,6 @@
 # S-100 Expansion Peripheral Card - Automated Telephone Assistant, 76489 Sound Effect Generators (3), Votrax SC-01 Speech Synthesizer, Real Time Clock and Linear Joysticks (1981)
 
-This repository documents my 1983-1984 era S-100 bus-based "expansion peripheral card" to tie in with my other historical write-ups that make reference to this board. Its design is not rocket science but its applications(s) to telephony are most interesting in retrospect. It was my first S-100 card hardware design built using "point to point" wiring (before I graduated to an auto-stripping Gardner-Denver wire-wrapping tool). 
+This repository documents my 1983-1984 era S-100 bus-based "expansion peripheral card" to tie in with my other historical write-ups that make reference to this board. Its design is not rocket science but its applications(s) to telephony are most interesting in retrospect. It was my first S-100 card hardware design built using "point to point" wiring (before I graduated to an auto-stripping Gardner-Denver wire-wrapping tool).
 
 Telephones handsets were just changing over from rotary dial to touch-tone dialing at the time I started this design project. My primary intent and goal was to design a system that would add DTMF tone dialing capabilities to an existing old-school rotary telephone, and which could act as an "automated telephone answering service" by lifting the handset of the rotary telephone handset through mechanical relays. A Votrax SC-01 would provide computer generated speech synthesis and several SN76489 sound generator chips would provide the necessary telephone "beeps and boops" sound effects. It was one of my many home-brew hardware projects of that era.
 
@@ -9,11 +9,11 @@ Telephones handsets were just changing over from rotary dial to touch-tone diali
 </div>
 
 <div style="text-align:center">
-<img src="https://github.com/rcl9/Imagery-of-Past-Projects/blob/main/Hardware/1983%20to%201984%20-%20Exidy%20Sorcerer%20S-100%20peripheral%20board.jpg" alt="" style="width:70%; height:auto;">
+<img src="https://github.com/rcl9/Imagery-of-Past-Projects/blob/main/Hardware/1983%20to%201984%20-%20Exidy%20Sorcerer%20S-100%20peripheral%20board.webp" alt="" style="width:70%; height:auto;">
 </div>
 
 <div style="text-align:center">
-<img src="https://github.com/rcl9/Imagery-of-Past-Projects/blob/main/Hardware/1983%20to%201984%20-%20Exidy%20Sorcerer%20S-100%20peripheral%20board%20%232.jpg" alt="" style="width:70%; height:auto;">
+<img src="https://github.com/rcl9/Imagery-of-Past-Projects/blob/main/Hardware/1983%20to%201984%20-%20Exidy%20Sorcerer%20S-100%20peripheral%20board%20%232.webp" alt="" style="width:70%; height:auto;">
 </div>
 
 ## Functionality of the Board
@@ -84,14 +84,14 @@ For the following Z80 code, 'C' is one of:
 - 4 for joystick number 3
 - 8 for joystick number 4
 
-The following is the software used to compute a value for each joystick. 
+The following is the software used to compute a value for each joystick.
 
 ```
     LD	E, 1		; Initialize count
     IN	A, (C9H)	 ; Trigger all timers
 LOOP:
     DEC    E	; Inc. time count
-    JR	Z, OVER		; Button pushed or count overflowed 
+    JR	Z, OVER		; Button pushed or count overflowed
     IN	A, (C8H)	; Get timer status
     AND	C		; Mask off unwanted timers
     JR	NZ, LOOP	; Loop until timer finished
@@ -105,7 +105,7 @@ Upon return: A=0 if the fire button was pressed on unit # 1 or # 3. A > 0 is the
 
 ## Component Software
 
-[ALF MC1 music synthesis software for 76489](<https://github.com/rcl9/Z80-8080-User-Interface-and-Player-for-ALF-Music-Files-76489-Sound-Generator-ICs>) 
+[ALF MC1 music synthesis software for 76489](<https://github.com/rcl9/Z80-8080-User-Interface-and-Player-for-ALF-Music-Files-76489-Sound-Generator-ICs>)
 
 [MM58167 Real Time Clock I/O Routines](</Src/MM58167 Real Time Clock IO Routines.mac>)
 
